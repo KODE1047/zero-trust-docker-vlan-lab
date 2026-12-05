@@ -1,0 +1,17 @@
+# Secrets & local environment overrides
+.env
+*.env.local
+*.pem
+*.key
+config*.xml
+
+# Python runtime & build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local runtime state / backups / OS clutter
+*.log
+*.bak
+.DS_Store
+Thumbs.db

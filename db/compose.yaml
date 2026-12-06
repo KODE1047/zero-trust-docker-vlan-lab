@@ -9,6 +9,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pg_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
     networks:
       db_zone:
         ipv4_address: ${DB_POSTGRES_IP}
@@ -29,6 +34,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 64M
     networks:
       db_zone:
         ipv4_address: ${DB_EXPORTER_IP}

@@ -1,0 +1,32 @@
+groups:
+  - name: docker_zones_heartbeats
+    rules:
+      - alert: AppZoneNginxDown
+        expr: probe_success{job="nginx-heartbeat"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          zone: app_zone
+        annotations:
+          summary: "App Zone NGINX is unreachable"
+          description: "Blackbox HTTP probe to 10.0.10.10/nginx-health failed for 30s."
+
+      - alert: AppZoneFastAPIDown
+        expr: up{job="fastapi"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          zone: app_zone
+        annotations:
+          summary: "App Zone FastAPI is down"
+          description: "Prometheus cannot scrape 10.0.10.11:8000/metrics for 30s."
+
+      - alert: DatabaseZonePostgresDown
+        expr: pg_up == 0 or up{job="postgres"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          zone: db_zone
+        annotations:
+          summary: "Database Zone PostgreSQL is down"
+          description: "PostgreSQL engine (pg_up) or exporter (10.0.20.11:9187) failed for 30s."

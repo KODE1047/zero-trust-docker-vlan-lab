@@ -1,0 +1,29 @@
+services:
+  fastapi:
+    build: ./fastapi
+    container_name: app-fastapi
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_POSTGRES_IP}
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      app_zone:
+        ipv4_address: ${APP_FASTAPI_IP}
+
+  nginx:
+    image: nginx:alpine
+    container_name: app-nginx
+    restart: unless-stopped
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - fastapi
+    networks:
+      app_zone:
+        ipv4_address: ${APP_NGINX_IP}
+
+networks:
+  app_zone:
+    external: true

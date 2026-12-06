@@ -1,0 +1,4 @@
+include:
+  - db/compose.yaml
+  - app/compose.yaml
+  - monitoring/compose.yaml

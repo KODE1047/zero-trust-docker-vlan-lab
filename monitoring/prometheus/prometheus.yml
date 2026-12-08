@@ -1,32 +1,41 @@
-groups:
-  - name: docker_zones_heartbeats
-    rules:
-      - alert: AppZoneNginxDown
-        expr: probe_success{job="nginx-heartbeat"} == 0
-        for: 30s
-        labels:
-          severity: critical
-          zone: app_zone
-        annotations:
-          summary: "App Zone NGINX is unreachable"
-          description: "Blackbox HTTP probe to 10.0.10.10/nginx-health failed for 30s."
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
 
-      - alert: AppZoneFastAPIDown
-        expr: up{job="fastapi"} == 0
-        for: 30s
-        labels:
-          severity: critical
-          zone: app_zone
-        annotations:
-          summary: "App Zone FastAPI is down"
-          description: "Prometheus cannot scrape 10.0.10.11:8000/metrics for 30s."
+rule_files:
+- "alerts.yml"
 
-      - alert: DatabaseZonePostgresDown
-        expr: pg_up == 0 or up{job="postgres"} == 0
-        for: 30s
-        labels:
-          severity: critical
-          zone: db_zone
-        annotations:
-          summary: "Database Zone PostgreSQL is down"
-          description: "PostgreSQL engine (pg_up) or exporter (10.0.20.11:9187) failed for 30s."
+scrape_configs:
+- job_name: "prometheus"
+    static_configs:
+- targets: ["localhost:9090"]
+
+- job_name: "fastapi"
+    static_configs:
+- targets: ["10.0.10.11:8000"]
+
+- job_name: "postgres"
+    static_configs:
+- targets: ["10.0.20.11:9187"]
+
+- job_name: "nginx-heartbeat"
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+- targets: ["http://10.0.10.10/nginx-health"]
+    relabel_configs:
+- source_labels: [__address__]
+        target_label: __param_target
+- source_labels: [__param_target]
+        target_label: instance
+- target_label: __address__
+        replacement: 10.0.30.12:9115
+
+- job_name: "cadvisor"
+    static_configs:
+- targets: ["10.0.30.13:8080"]
+
+- job_name: "node-exporter"
+    static_configs:
+- targets: ["10.0.30.14:9100"]

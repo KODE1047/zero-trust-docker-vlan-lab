@@ -29,6 +29,48 @@ services:
       mon_zone:
         ipv4_address: ${MON_BLACKBOX_IP}
 
+  loki:
+    image: grafana/loki:latest
+    container_name: mon-loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+- ./loki/loki-config.yml:/etc/loki/local-config.yaml:ro
+- loki_data:/loki
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 384M
+    networks:
+      mon_zone:
+        ipv4_address: ${MON_LOKI_IP}
+
+  alloy:
+    image: grafana/alloy:latest
+    container_name: mon-alloy
+    restart: unless-stopped
+    command:
+- run
+- --server.http.listen-addr=0.0.0.0:12345
+- --storage.path=/var/lib/alloy/data
+- --disable-reporting
+- /etc/alloy/config.alloy
+    volumes:
+- ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+- /var/run/docker.sock:/var/run/docker.sock:ro
+- alloy_data:/var/lib/alloy/data
+    depends_on:
+- loki
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 192M
+    networks:
+      mon_zone:
+        ipv4_address: ${MON_ALLOY_IP}
+
   grafana:
     image: grafana/grafana:latest
     container_name: mon-grafana
@@ -43,6 +85,7 @@ services:
 - grafana_data:/var/lib/grafana
     depends_on:
 - prometheus
+- loki
     deploy:
       resources:
         limits:
@@ -103,6 +146,8 @@ services:
 volumes:
   prom_data:
   grafana_data:
+  loki_data:
+  alloy_data:
 
 networks:
   mon_zone:
